@@ -196,7 +196,7 @@ render_ask=
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/VORTEX.git
+git clone https://github.com/ByteCoderK/VORTEX-v2.git
 cd VORTEX
 ```
 

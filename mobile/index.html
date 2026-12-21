@@ -3,48 +3,349 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" id="theme-color">
   <title>VORTEX</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23007aff'/%3E%3Cpath d='M17 18l15 30 15-30' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/app/styles.css">
 </head>
 <body>
-  <main class="app">
-    <header class="top">
-      <h1>Home</h1>
-    </header>
+  <!-- Swipeable root pages: Chat (left) | Home (center) | Devices (right) -->
+  <div id="pager" class="pager">
 
-    <section aria-labelledby="devices-title">
-      <div class="section-head">
-        <h2 id="devices-title">Devices</h2>
-        <span id="summary" class="summary"></span>
-      </div>
-      <div id="devices" class="device-grid"></div>
-    </section>
-
-    <section aria-labelledby="ask-title">
-      <div class="section-head">
-        <h2 id="ask-title">Ask VORTEX</h2>
-      </div>
-      <div class="card chat">
-        <div id="messages" class="messages" aria-live="polite"></div>
-        <div id="chips" class="chips"></div>
-        <form id="chat-form" class="composer">
-          <input id="chat-input" autocomplete="off" placeholder="Message" aria-label="Message">
-          <button id="send" type="submit" aria-label="Send" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+    <!-- ============ CHAT ============ -->
+    <section class="page" id="page-chat" aria-label="Chat">
+      <div class="page-body chat-body">
+        <header class="page-head">
+          <h1>Chat</h1>
+          <button class="icon-btn" id="clear-chat" type="button" aria-label="New chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
-        </form>
+        </header>
+        <div class="card chat-fill">
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <div id="chips" class="chips"></div>
+          <form id="chat-form" class="composer">
+            <input id="chat-input" autocomplete="off" placeholder="Message" aria-label="Message">
+            <button id="send" type="submit" aria-label="Send" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+            </button>
+          </form>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="activity-title">
-      <div class="section-head">
-        <h2 id="activity-title">Activity</h2>
+    <!-- ============ HOME ============ -->
+    <section class="page" id="page-home" aria-label="Home">
+      <div class="page-body">
+        <header class="page-head">
+          <h1>Home</h1>
+          <button class="icon-btn" id="open-settings" type="button" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </header>
+
+        <div class="block">
+          <div class="section-head"><h2>Scenes</h2></div>
+          <div id="scenes" class="scenes"></div>
+        </div>
+
+        <div class="block">
+          <div class="section-head"><h2>Overview</h2></div>
+          <div id="overview" class="overview"></div>
+        </div>
       </div>
-      <ul id="activity" class="card list"></ul>
     </section>
-  </main>
+
+    <!-- ============ DEVICES ============ -->
+    <section class="page" id="page-devices" aria-label="Devices">
+      <div class="page-body">
+        <header class="page-head">
+          <h1>Devices</h1>
+          <button class="icon-btn" id="add-device" type="button" aria-label="Add device">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </header>
+        <div id="devices" class="device-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav id="dots" class="dots" aria-label="Pages"></nav>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="screen-settings" class="screen" aria-hidden="true">
+    <header class="navbar">
+      <button class="nav-back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+        <span class="nav-back-text">Home</span>
+      </button>
+      <div class="nav-title">Settings</div>
+      <span></span>
+    </header>
+    <div class="screen-body">
+      <div class="group">
+        <div class="group-title">Home</div>
+        <div class="group-card">
+          <button class="row-btn" type="button" data-open="screen-activity">
+            <span class="row-ic" style="--tint:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="row-label">Activity</span>
+            <span class="row-value" id="settings-activity-count"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button class="row-btn" type="button" data-open="screen-access">
+            <span class="row-ic" style="--tint:#007aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3M16 7l3 3M13 10l2 2"/></svg></span>
+            <span class="row-label">Access</span>
+            <span class="row-value" id="settings-access-count"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button class="row-btn" type="button" data-open="screen-personality">
+            <span class="row-ic" style="--tint:#af52de"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg></span>
+            <span class="row-label">AI Personality</span>
+            <span class="row-value" id="settings-personality-value"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Connection</div>
+        <div class="group-card">
+          <button class="row-btn" type="button" id="open-server">
+            <span class="row-ic" style="--tint:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+            <span class="row-label">Server</span>
+            <span class="row-value" id="settings-server-value"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Appearance</div>
+        <div class="group-card">
+          <button class="row-btn" type="button" id="open-appearance">
+            <span class="row-ic" style="--tint:#5856d6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg></span>
+            <span class="row-label">Theme</span>
+            <span class="row-value" id="settings-theme-value"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">About</div>
+        <div class="group-card">
+          <div class="row-static">
+            <span class="row-ic" style="--tint:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+            <span class="row-label">Version</span>
+            <span class="row-value" id="settings-version"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVITY ============ -->
+  <section id="screen-activity" class="screen" aria-hidden="true">
+    <header class="navbar">
+      <button class="nav-back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+        <span class="nav-back-text">Settings</span>
+      </button>
+      <div class="nav-title">Activity</div>
+      <button class="nav-action" id="clear-activity" type="button">Clear</button>
+    </header>
+    <div class="screen-body">
+      <ul id="activity" class="card list"></ul>
+      <p id="activity-empty" class="empty" hidden>No activity yet.</p>
+    </div>
+  </section>
+
+  <!-- ============ AI PERSONALITY ============ -->
+  <section id="screen-personality" class="screen" aria-hidden="true">
+    <header class="navbar">
+      <button class="nav-back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+        <span class="nav-back-text">Settings</span>
+      </button>
+      <div class="nav-title">AI Personality</div>
+      <button class="nav-action" id="save-personality" type="button">Save</button>
+    </header>
+    <div class="screen-body">
+      <div class="group">
+        <div class="group-title">Tone</div>
+        <div class="group-card" id="tone-list"></div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Custom Instructions</div>
+        <div class="group-card padded">
+          <textarea id="personality-instructions" class="textarea" rows="4" placeholder="e.g. Keep replies short and friendly."></textarea>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Creativity</div>
+        <div class="group-card">
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="row-label">Creativity</span>
+              <span class="row-value" id="creativity-value">50%</span>
+            </div>
+            <input id="creativity" type="range" min="0" max="100" step="5" value="50" aria-label="Creativity">
+          </div>
+          <div class="row-static split">
+            <span class="row-label">Auto-run device actions</span>
+            <button class="switch" id="auto-device" type="button" role="switch" aria-checked="true" aria-label="Auto-run device actions"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACCESS ============ -->
+  <section id="screen-access" class="screen" aria-hidden="true">
+    <header class="navbar">
+      <button class="nav-back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+        <span class="nav-back-text">Settings</span>
+      </button>
+      <div class="nav-title">Access</div>
+      <button class="nav-action" id="add-access" type="button">Add</button>
+    </header>
+    <div class="screen-body">
+      <div class="group">
+        <div class="group-title">Access Keys</div>
+        <div id="access-list" class="group-card"></div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Permissions</div>
+        <div class="group-card">
+          <div class="row-static split">
+            <span class="row-label">Control devices</span>
+            <button class="switch" id="perm-devices" type="button" role="switch" aria-checked="true" aria-label="Control devices"></button>
+          </div>
+          <div class="row-static split">
+            <span class="row-label">Chat</span>
+            <button class="switch" id="perm-chat" type="button" role="switch" aria-checked="true" aria-label="Chat"></button>
+          </div>
+          <div class="row-static split">
+            <span class="row-label">Live activity</span>
+            <button class="switch" id="perm-activity" type="button" role="switch" aria-checked="true" aria-label="Live activity"></button>
+          </div>
+        </div>
+      </div>
+
+      <p class="footnote">Keys authorise external clients to use your VORTEX backend. Revoked keys stop working immediately.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHEETS ============ -->
+  <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+  <!-- Add Device -->
+  <div id="sheet-device" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-device-title" aria-hidden="true">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-device-title">Add Device</h2>
+      <button class="sheet-close" type="button" data-close-overlay aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="device-types" class="type-picker" role="listbox" aria-label="Device type"></div>
+    <label class="field-label" for="device-name">Name</label>
+    <input id="device-name" class="field" placeholder="Living Room Light" autocomplete="off">
+    <button id="device-create" class="primary-btn" type="button">Add Device</button>
+  </div>
+
+  <!-- Device Detail -->
+  <div id="sheet-detail" class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-name" aria-hidden="true">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="detail-name">Device</h2>
+      <button class="sheet-close" type="button" data-close-overlay aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="detail-hero">
+      <div class="detail-icon" id="detail-icon"></div>
+      <div class="detail-state" id="detail-state">Off</div>
+    </div>
+    <div id="detail-slider-wrap" class="detail-slider">
+      <div class="slider-head">
+        <span class="slide-label" id="detail-level-label">Brightness</span>
+        <span class="row-value" id="detail-level-value">50%</span>
+      </div>
+      <input id="detail-level" type="range" min="0" max="100" step="5" value="50" aria-label="Level">
+    </div>
+    <div class="group-card">
+      <div class="row-static split">
+        <span class="row-label">Power</span>
+        <button id="detail-switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Power"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Access Key -->
+  <div id="sheet-access" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-access-title" aria-hidden="true">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-access-title">New Access Key</h2>
+      <button class="sheet-close" type="button" data-close-overlay aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="access-form">
+      <label class="field-label" for="access-name">Key Name</label>
+      <input id="access-name" class="field" placeholder="Home Assistant" autocomplete="off">
+      <button id="access-create" class="primary-btn" type="button">Create Key</button>
+    </div>
+    <div id="access-result" hidden>
+      <p class="sheet-text">Copy this key now. You won't be able to see it again.</p>
+      <div class="key-box">
+        <code id="access-key-text"></code>
+        <button id="copy-access-key" class="mini-btn" type="button" aria-label="Copy key">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        </button>
+      </div>
+      <button id="access-done" class="primary-btn" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Server -->
+  <div id="sheet-server" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-server-title" aria-hidden="true">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-server-title">Server</h2>
+      <button class="sheet-close" type="button" data-close-overlay aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="sheet-text">Connect to your VORTEX backend, or leave empty to use the built-in mockup.</p>
+    <label class="field-label" for="server-url">Server URL</label>
+    <input id="server-url" class="field" inputmode="url" placeholder="https://vortex.example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="status-line"><span id="server-dot" class="status-dot"></span><span id="server-status-text">Mock mode</span></div>
+    <div class="sheet-actions">
+      <button id="server-test" class="secondary-btn" type="button">Test</button>
+      <button id="server-save" class="primary-btn" type="button">Save</button>
+    </div>
+  </div>
+
+  <!-- Appearance -->
+  <div id="sheet-appearance" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-appearance-title" aria-hidden="true">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-appearance-title">Theme</h2>
+      <button class="sheet-close" type="button" data-close-overlay aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="theme-list" class="group-card choice-list"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app/build-info.js"></script>
   <script src="/app/app.js" defer></script>
 </body>
 </html>

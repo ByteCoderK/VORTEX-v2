@@ -117,7 +117,7 @@ jobs:
 
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
-          # Copy index.html/app.js/styles.css into mobile/www (the webDir).
+          # Copy index.html + app assets into mobile/www (the webDir).
           node scripts/prepare-web.mjs
 
           # Generate the native project on first run, reuse it afterwards.
@@ -127,6 +127,27 @@ jobs:
             npx cap add android
             npx cap sync android
           fi
+
+          # Allow optional plain-http backend URLs (e.g. a LAN server) in the
+          # debug APK. Android blocks cleartext traffic by default since API 28.
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          if "usesCleartextTraffic" not in text:
+              text, n = re.subn(
+                  r"<application\b",
+                  '<application\n        android:usesCleartextTraffic="true"',
+                  text,
+                  count=1,
+              )
+              if n != 1:
+                  raise SystemExit("Could not find <application> in AndroidManifest.xml")
+              manifest.write_text(text)
+          print("Cleartext traffic enabled for debug builds")
+          PY
 
           # Inject the version into the generated Gradle project.
           sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle

@@ -23,10 +23,13 @@ commits.
    installed one).
 3. **Set up the toolchain** Capacitor 7 needs: Node 20, JDK 21, Android SDK 35.
 4. **Build the web bundle** with `mobile/scripts/prepare-web.mjs`, which lays
-   the portal out as `mobile/www/` (index at the root, assets under `/app/`).
+   the portal out as `mobile/www/` (index at the root, assets under `/app/`) and
+   writes the computed release version into `app/build-info.js`.
 5. **Generate + build the native project**:
    `npx cap add android` (first run) → `npx cap sync android` → `./gradlew assembleDebug`.
-   The computed version is written into `android/app/build.gradle` first.
+   The computed version is written into `android/app/build.gradle` first, and
+   cleartext HTTP traffic is enabled in the debug manifest so the app can reach
+   an optional plain-`http://` LAN backend.
 6. **Publish the release** with `gh release create`:
    - asset `VORTEX-Portal-v<version>.apk`
    - asset `latest.json` (machine readable version metadata)
@@ -43,21 +46,50 @@ Releases page: <https://github.com/ByteCoderK/VORTEX-v2/releases/latest>
 - `VORTEX-Portal-v<version>.apk` — the app.
 - `latest.json` — current version, versionCode, commit, and APK URL.
 
-## App content (mockup mode)
+## App content & navigation
 
-The portal is a self-contained mockup: device states, chat replies, and the
-activity feed all run locally in `mobile/app.js`, so the APK works offline with
-no backend.
+The portal is an Apple-style, self-contained app. Out of the box it runs on
+local mock data (device states, scenes, chat replies, activity, access keys,
+and personality settings), so the APK works offline with no backend. State is
+saved on-device in `localStorage` under `vortex-portal-v2`.
 
-- `DEVICES` — the four mock devices (`light`, `wind`, `ambient`, `socket`) and
-  their starting states.
-- `ACTIVITY` — the starting activity feed entries.
-- `CHIPS` — the suggested chat prompts above the composer.
-- `reply()` — the predefined chatbot responses (device on/off, "Good night",
-  "Good morning", temperature, greetings, fallback).
+**Root pages — swipe or tap the page dots:**
 
-Toggling a device or sending a chat message updates the local mock state and
-prepends an entry to the activity feed.
+| Page | Position | Contents |
+| ---- | -------- | -------- |
+| **Chat** | left (swipe right) | VORTEX chat with suggested prompts and local fallback replies |
+| **Home** | center (start page) | Scenes (Good Morning, Evening, Good Night, Away) and Overview tiles |
+| **Devices** | right (swipe left) | Device cards with On/Off switches, detail sheet with level slider, and "+" to add custom devices |
+
+**Pushed screens — opened from Home → Settings (gear icon):**
+
+- **Activity** — recent actions plus an optional live log stream.
+- **Access** — create/copy/revoke access keys and toggle device, chat, and live-activity permissions.
+- **AI Personality** — tone, custom instructions, creativity, and auto-run device actions.
+- **Server** — optional backend URL with Test/Save.
+- **Theme** — Automatic, Light, or Dark (iOS-style grouped cards in both).
+
+Sheets (device detail, add device, new access key, server, theme) are rounded
+bottom cards; Android's back button closes the top sheet/screen first.
+
+## Optional backend connection
+
+Set a Server URL in **Settings → Server** (leave empty for mock mode) to connect
+the app to `vortex_api.py`. The adapter in `mobile/app.js` (`Backend`) uses:
+
+| App action | Backend call |
+| ---------- | ------------ |
+| Test / Save server | `GET /ping` |
+| Load device states on connect or after chat | `GET /devices` |
+| Toggle power or apply a scene | `POST /devices/{id}/state` with `{ "state": "ON" \| "OFF" }` |
+| Send a chat message | `POST /ask` with `{ query, personality, instructions, creativity, auto_run }` → uses `ATLAS` reply |
+| Open Activity | `GET /stream_logs` (Server-Sent Events) |
+
+The first access key (if any) is sent as `Authorization: Bearer <key>` on
+`POST` requests. The current FastAPI backend ignores the extra personality
+fields and does not enforce keys yet; replace the local key/rule checks with
+real backend validation when ready. If the server is unreachable, the app keeps
+working locally and shows an "Offline" / "Unreachable" status.
 
 ## Changing the version scheme
 

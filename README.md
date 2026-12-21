@@ -96,7 +96,7 @@ Available endpoints:
 
 ### Mobile Portal
 
-The mobile-ready white-theme portal is served by the backend at `/app/` (the root URL redirects there). It provides the VORTEX chat interface, live activity stream, and relay controls for `light`, `wind`, `ambient`, and `socket`.
+The mobile portal is served by the backend at `/app/` (the root URL redirects there). It is an Apple-style app with a swipeable Chat / Home / Devices layout, device controls with brightness/speed sliders, scenes, an Activity page, Access key management, an AI Personality editor, and Light/Dark themes. Settings → Server lets the same app connect to the FastAPI backend for live device states, chat via `/ask`, and live activity logs.
 
 The portal is framework-free so it can be wrapped as an Android APK with Capacitor or loaded in a WebView without adding a large JavaScript dependency tree. Start the backend, then open `http://localhost:8000/app/` on a phone or emulator.
 
@@ -113,7 +113,7 @@ The API also includes a Render keep-alive task that periodically calls the confi
 
 ### Automated APK Releases
 
-Every push to `main` builds the Android APK in GitHub Actions and publishes it to [Releases](https://github.com/ByteCoderK/VORTEX-v2/releases/latest) with an automatically incremented version (`v1.0.0` → `v1.0.1` → …). The portal in the APK is a self-contained mockup (mock device states, predefined chat replies, mock activity feed) and needs no backend. See [docs/ANDROID-RELEASES.md](docs/ANDROID-RELEASES.md) for the full explanation, signing options, and troubleshooting.
+Every push to `main` builds the Android APK in GitHub Actions and publishes it to [Releases](https://github.com/ByteCoderK/VORTEX-v2/releases/latest) with an automatically incremented version (`v1.0.0` → `v1.0.1` → …). The portal in the APK works standalone as a self-contained mockup and can optionally connect to the backend from Settings → Server. See [docs/ANDROID-RELEASES.md](docs/ANDROID-RELEASES.md) for the full explanation, signing options, and troubleshooting.
 
 ### Weather Lookup
 

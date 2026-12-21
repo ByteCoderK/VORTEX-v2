@@ -43,30 +43,21 @@ Releases page: <https://github.com/ByteCoderK/VORTEX-v2/releases/latest>
 - `VORTEX-Portal-v<version>.apk` — the app.
 - `latest.json` — current version, versionCode, commit, and APK URL.
 
-## Backend URL (important)
+## App content (mockup mode)
 
-The portal is a thin UI over the Python backend (`/ping`, `/devices`, `/ask`,
-`/stream_logs`). Inside the APK the page is served from `https://localhost/`,
-so relative calls have no backend to talk to unless you tell the app where it
-is.
+The portal is a self-contained mockup: device states, chat replies, and the
+activity feed all run locally in `mobile/app.js`, so the APK works offline with
+no backend.
 
-Set a repository variable:
+- `DEVICES` — the four mock devices (`light`, `wind`, `ambient`, `socket`) and
+  their starting states.
+- `ACTIVITY` — the starting activity feed entries.
+- `CHIPS` — the suggested chat prompts above the composer.
+- `reply()` — the predefined chatbot responses (device on/off, "Good night",
+  "Good morning", temperature, greetings, fallback).
 
-**Settings → Secrets and variables → Actions → Variables → New repository variable**
-
-| Name               | Example value                |
-| ------------------ | ---------------------------- |
-| `VORTEX_API_BASE`  | `https://vortex.example.com` |
-
-The workflow bakes it into `www/app/runtime-config.js` at build time. Relative
-calls in the app are prefixed with it (`fetch(`${API}/ping`)`), and the backend
-already allows cross-origin requests.
-
-- Leave it unset and the APK renders the UI but shows **Offline** — only useful
-  for checking the layout.
-- `https://` backends work as-is.
-- `http://` backends (e.g. a LAN address while testing) also get Android's
-  `usesCleartextTraffic` enabled automatically for that build.
+Toggling a device or sending a chat message updates the local mock state and
+prepends an entry to the activity feed.
 
 ## Changing the version scheme
 
@@ -107,6 +98,3 @@ To produce a proper release APK:
 - **`cap add android` fails:** the `mobile/www` folder is prepared by
   `prepare-web.mjs` right before it; re-run locally with
   `cd mobile && npm install && npm run android:init`.
-- **APK shows Offline:** `VORTEX_API_BASE` is unset or unreachable from the
-  phone. It must be a public URL (or a LAN IP the phone can reach), not
-  `localhost`.

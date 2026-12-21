@@ -112,8 +112,6 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-          # Optional repo variable: Settings -> Variables -> VORTEX_API_BASE
-          VORTEX_API_BASE: ${{ vars.VORTEX_API_BASE }}
         run: |
           set -euo pipefail
 
@@ -137,13 +135,6 @@ jobs:
           grep -qF "versionName \"${VERSION}\"" android/app/build.gradle
           echo "Patched version:"
           grep -nE 'version(Code|Name)' android/app/build.gradle
-
-          # Android blocks plain http by default. Allow it only when the backend
-          # URL is http:// (e.g. a LAN server during testing).
-          if [ -n "${VORTEX_API_BASE:-}" ] && [ "${VORTEX_API_BASE#http://}" != "${VORTEX_API_BASE}" ]; then
-            sed -i 's|<application|<application android:usesCleartextTraffic="true"|' android/app/src/main/AndroidManifest.xml
-            echo "Enabled cleartext traffic for ${VORTEX_API_BASE}"
-          fi
 
           cd android
           chmod +x gradlew

@@ -113,7 +113,7 @@ The API also includes a Render keep-alive task that periodically calls the confi
 
 ### Automated APK Releases
 
-Every push to `main` builds the Android APK in GitHub Actions and publishes it to [Releases](https://github.com/ByteCoderK/VORTEX-v2/releases/latest) with an automatically incremented version (`v1.0.0` → `v1.0.1` → …). Set the `VORTEX_API_BASE` repository variable to your backend URL so the APK can reach the API. See [docs/ANDROID-RELEASES.md](docs/ANDROID-RELEASES.md) for the full explanation, signing options, and troubleshooting.
+Every push to `main` builds the Android APK in GitHub Actions and publishes it to [Releases](https://github.com/ByteCoderK/VORTEX-v2/releases/latest) with an automatically incremented version (`v1.0.0` → `v1.0.1` → …). The portal in the APK is a self-contained mockup (mock device states, predefined chat replies, mock activity feed) and needs no backend. See [docs/ANDROID-RELEASES.md](docs/ANDROID-RELEASES.md) for the full explanation, signing options, and troubleshooting.
 
 ### Weather Lookup
 

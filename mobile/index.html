@@ -3,22 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <title>VORTEX Portal</title>
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>VORTEX</title>
   <link rel="stylesheet" href="/app/styles.css">
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar"><div><p class="eyebrow">V.O.R.T.E.X.</p><h1>Control portal</h1></div><span id="connection" class="status"><i></i>Connecting</span></header>
-    <section class="hero card"><div><p class="eyebrow">ASSISTANT ONLINE</p><h2>What would you like to control?</h2><p class="muted">Send a command or use the device controls below.</p></div><div class="hero-mark">V</div></section>
-    <section class="section-heading"><div><p class="eyebrow">HOME</p><h2>Devices</h2></div><button id="refresh" class="text-button">Refresh</button></section>
-    <section id="devices" class="device-grid" aria-live="polite"></section>
-    <section class="section-heading chat-heading"><div><p class="eyebrow">VORTEX AI</p><h2>Chat</h2></div><span class="muted small">Connected to /ask</span></section>
-    <section class="chat card"><div id="messages" class="messages"><div class="message assistant">Hello. I’m ready to help with your home.</div></div><form id="chat-form" class="composer"><input id="chat-input" autocomplete="off" placeholder="Ask VORTEX anything…" aria-label="Message"><button aria-label="Send message">Send</button></form></section>
-    <section class="section-heading logs-heading"><div><p class="eyebrow">SYSTEM</p><h2>Live activity</h2></div></section>
-    <section id="logs" class="logs card"><p class="muted">Waiting for backend activity…</p></section>
+  <main class="app">
+    <header class="top">
+      <h1>Home</h1>
+    </header>
+
+    <section aria-labelledby="devices-title">
+      <div class="section-head">
+        <h2 id="devices-title">Devices</h2>
+        <span id="summary" class="summary"></span>
+      </div>
+      <div id="devices" class="device-grid"></div>
+    </section>
+
+    <section aria-labelledby="ask-title">
+      <div class="section-head">
+        <h2 id="ask-title">Ask VORTEX</h2>
+      </div>
+      <div class="card chat">
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="chips" class="chips"></div>
+        <form id="chat-form" class="composer">
+          <input id="chat-input" autocomplete="off" placeholder="Message" aria-label="Message">
+          <button id="send" type="submit" aria-label="Send" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section aria-labelledby="activity-title">
+      <div class="section-head">
+        <h2 id="activity-title">Activity</h2>
+      </div>
+      <ul id="activity" class="card list"></ul>
+    </section>
   </main>
-  <script src="/app/runtime-config.js"></script>
   <script src="/app/app.js" defer></script>
 </body>
 </html>

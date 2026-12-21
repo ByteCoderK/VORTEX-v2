@@ -90,9 +90,30 @@ Available endpoints:
 | --- | --- | --- |
 | `GET` / `POST` | `/ping` | Health check |
 | `POST` | `/ask` | Submit a user query |
+| `GET` | `/devices` | Read the four relay device states |
+| `POST` | `/devices/{device_id}/state` | Send an `ON` or `OFF` relay command |
 | `GET` | `/stream_logs` | Stream backend logs through Server-Sent Events |
 
+### Mobile Portal
+
+The mobile-ready white-theme portal is served by the backend at `/app/` (the root URL redirects there). It provides the VORTEX chat interface, live activity stream, and relay controls for `light`, `wind`, `ambient`, and `socket`.
+
+The portal is framework-free so it can be wrapped as an Android APK with Capacitor or loaded in a WebView without adding a large JavaScript dependency tree. Start the backend, then open `http://localhost:8000/app/` on a phone or emulator.
+
+To create a local Android project from the portal, install Node.js and Android Studio, then run these commands from `mobile/`:
+
+```bash
+npm install
+npm run android:init
+npm run android:sync
+npm run android:open
+```
+
 The API also includes a Render keep-alive task that periodically calls the configured deployment URL.
+
+### Automated APK Releases
+
+Every push to `main` builds the Android APK in GitHub Actions and publishes it to [Releases](https://github.com/ByteCoderK/VORTEX-v2/releases/latest) with an automatically incremented version (`v1.0.0` → `v1.0.1` → …). Set the `VORTEX_API_BASE` repository variable to your backend URL so the APK can reach the API. See [docs/ANDROID-RELEASES.md](docs/ANDROID-RELEASES.md) for the full explanation, signing options, and troubleshooting.
 
 ### Weather Lookup
 

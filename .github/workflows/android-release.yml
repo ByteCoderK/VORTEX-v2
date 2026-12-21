@@ -1,0 +1,192 @@
+name: Build & Release APK
+
+# Every push to main builds a fresh APK and publishes it as a GitHub Release.
+# The version number is bumped automatically from the newest v* git tag.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+# Needed so the workflow can create tags + releases with the built-in token.
+permissions:
+  contents: write
+
+# Never run two releases at once: the second run would compute the same version.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build APK and publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (full history so tags are available)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ---------------------------------------------------------------------
+      # 1. Work out the version: newest tag v1.0.3 -> next is v1.0.4
+      # ---------------------------------------------------------------------
+      - name: Compute next version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n1)"
+
+          if [ -z "$latest" ]; then
+            # First ever release
+            major=1; minor=0; patch=0
+          else
+            core="${latest#v}"
+            IFS='.' read -r major minor patch <<< "$core"
+            major="${major:-0}"; minor="${minor:-0}"; patch="${patch:-0}"
+            patch=$((10#${patch} + 1))
+          fi
+
+          version="${major}.${minor}.${patch}"
+          # Android needs a monotonically increasing integer.
+          # 1.4.7 -> 10407
+          code=$((10#${major} * 10000 + 10#${minor} * 100 + 10#${patch}))
+
+          echo "Latest tag : ${latest:-<none>}"
+          echo "Next release: v${version} (versionCode ${code})"
+          {
+            echo "version=${version}"
+            echo "tag=v${version}"
+            echo "code=${code}"
+          } >> "$GITHUB_OUTPUT"
+
+      # ---------------------------------------------------------------------
+      # 2. Toolchain required by Capacitor 7
+      # ---------------------------------------------------------------------
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform + build tools
+        shell: bash
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      # ---------------------------------------------------------------------
+      # 3. Build the APK
+      # ---------------------------------------------------------------------
+      - name: Build debug APK
+        working-directory: mobile
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          # Optional repo variable: Settings -> Variables -> VORTEX_API_BASE
+          VORTEX_API_BASE: ${{ vars.VORTEX_API_BASE }}
+        run: |
+          set -euo pipefail
+
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+          # Copy index.html/app.js/styles.css into mobile/www (the webDir).
+          node scripts/prepare-web.mjs
+
+          # Generate the native project on first run, reuse it afterwards.
+          if [ -d android ]; then
+            npx cap sync android
+          else
+            npx cap add android
+            npx cap sync android
+          fi
+
+          # Inject the version into the generated Gradle project.
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
+          sed -i -E "s/versionName[[:space:]]+\"[^\"]*\"/versionName \"${VERSION}\"/" android/app/build.gradle
+          grep -qE "versionCode[[:space:]]+${VERSION_CODE}\b" android/app/build.gradle
+          grep -qF "versionName \"${VERSION}\"" android/app/build.gradle
+          echo "Patched version:"
+          grep -nE 'version(Code|Name)' android/app/build.gradle
+
+          # Android blocks plain http by default. Allow it only when the backend
+          # URL is http:// (e.g. a LAN server during testing).
+          if [ -n "${VORTEX_API_BASE:-}" ] && [ "${VORTEX_API_BASE#http://}" != "${VORTEX_API_BASE}" ]; then
+            sed -i 's|<application|<application android:usesCleartextTraffic="true"|' android/app/src/main/AndroidManifest.xml
+            echo "Enabled cleartext traffic for ${VORTEX_API_BASE}"
+          fi
+
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      # ---------------------------------------------------------------------
+      # 4. Collect the release assets
+      # ---------------------------------------------------------------------
+      - name: Collect APK + metadata
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk \
+             "dist/VORTEX-Portal-v${VERSION}.apk"
+
+          # Machine-readable "latest version" file for apps/scripts that want to
+          # check for updates without hitting the GitHub API.
+          cat > dist/latest.json <<EOF
+          {
+            "version": "${VERSION}",
+            "versionCode": ${VERSION_CODE},
+            "tag": "v${VERSION}",
+            "commit": "${GITHUB_SHA}",
+            "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "apk": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/VORTEX-Portal-v${VERSION}.apk"
+          }
+          EOF
+
+          cat > dist/RELEASE_NOTES.md <<EOF
+          **VORTEX Portal v${VERSION}** (versionCode ${VERSION_CODE})
+
+          Built automatically from commit [\`${GITHUB_SHA:0:7}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}).
+
+          ### Install
+          1. Download \`VORTEX-Portal-v${VERSION}.apk\` below.
+          2. Allow "Install unknown apps" for your browser when prompted.
+          3. Open the file and install.
+
+          > Debug-signed build: fine for testing and sideloading, not for the Play Store.
+          EOF
+
+          ls -lh dist
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VORTEX-Portal-v${{ steps.version.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+
+      # ---------------------------------------------------------------------
+      # 5. Publish the release (this also creates the git tag)
+      # ---------------------------------------------------------------------
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/*.apk dist/latest.json \
+            --title "VORTEX Portal $TAG" \
+            --notes-file dist/RELEASE_NOTES.md \
+            --latest

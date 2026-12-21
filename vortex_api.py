@@ -1,11 +1,15 @@
 from core.NeuralCore import *
+from router.router import esp as router_esp
 from router.router import route_command
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.responses import RedirectResponse
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from typing import Literal
 import asyncio
 import httpx
 import os
@@ -15,6 +19,14 @@ from pathlib import Path
 url = os.getenv("render_url")
 
 app = FastAPI()
+STATIC_DIR = Path(__file__).parent / "mobile"
+DEVICE_CATALOG = {
+    "light": {"label": "Room light", "relay": 1, "icon": "LIGHT"},
+    "wind": {"label": "Fan", "relay": 2, "icon": "FAN"},
+    "ambient": {"label": "Ambient", "relay": 3, "icon": "AMBIENT"},
+    "socket": {"label": "Power socket", "relay": 4, "icon": "POWER"},
+}
+device_states = {name: "OFF" for name in DEVICE_CATALOG}
 LOG_PATH = Path("vortex_debug.log")
 LOG_PATH.touch(exist_ok=True)
 
@@ -71,6 +83,42 @@ app.add_middleware(
 
 class Query(BaseModel):
     query: str
+
+
+class DeviceCommand(BaseModel):
+    state: Literal["ON", "OFF"]
+
+
+@app.get("/", include_in_schema=False)
+def portal_redirect():
+    return RedirectResponse(url="/app/")
+
+
+@app.get("/devices")
+def list_devices():
+    return {
+        "devices": [
+            {
+                "id": name,
+                "label": details["label"],
+                "relay": details["relay"],
+                "icon": details["icon"],
+                "state": device_states[name],
+            }
+            for name, details in DEVICE_CATALOG.items()
+        ]
+    }
+
+
+@app.post("/devices/{device_id}/state")
+def set_device_state(device_id: str, command: DeviceCommand):
+    device = DEVICE_CATALOG.get(device_id.lower())
+    if device is None:
+        return JSONResponse(status_code=404, content={"error": "Unknown device"})
+    router_esp.RoomControl(device["relay"], command.state)
+    device_states[device_id.lower()] = command.state
+    logger.info("Portal changed %s to %s", device_id, command.state)
+    return {"id": device_id.lower(), "state": command.state, "status": "sent"}
 
 
 async def log_streamer():
@@ -132,3 +180,7 @@ def ask(payload: Query):
         FinalOutput = " ".join(str(item) for item in items if item is not None)
     logger.info("Returning normalized response from /ask")
     return {"ATLAS": FinalOutput}
+
+
+if STATIC_DIR.exists():
+    app.mount("/app", StaticFiles(directory=STATIC_DIR, html=True), name="mobile-portal")

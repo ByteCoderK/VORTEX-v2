@@ -1,0 +1,19 @@
+{
+  "name": "vortex-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "web:prepare": "node scripts/prepare-web.mjs",
+    "android:init": "npm run web:prepare && npx cap add android",
+    "android:sync": "npm run web:prepare && npx cap sync android",
+    "android:open": "npm run web:prepare && npx cap open android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

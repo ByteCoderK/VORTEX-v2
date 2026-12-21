@@ -74,12 +74,34 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The ubuntu-latest runner already ships with the Android SDK.
+      # (android-actions/setup-android@v3 breaks on the current SDK by trying
+      # to install the long-removed "tools" package, so we use it directly.)
       - name: Install Android platform + build tools
         shell: bash
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using Android SDK at $SDK"
+          if [ ! -w "$SDK" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$SDK"
+          fi
+
+          # Make ANDROID_HOME/ANDROID_SDK_ROOT available to Gradle in later steps.
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+
+          SDKM="$(find "$SDK/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n1)"
+          if [ -z "$SDKM" ]; then
+            echo "::error::sdkmanager not found under $SDK/cmdline-tools"
+            find "$SDK" -maxdepth 3 -type d
+            exit 1
+          fi
+          echo "sdkmanager: $SDKM"
+
+          # Accept licenses without failing on SIGPIPE from `yes`.
+          (yes || true) | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       # ---------------------------------------------------------------------
       # 3. Build the APK
